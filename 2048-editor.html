@@ -1061,6 +1061,32 @@ body.light-mode .settings-panel .asset-meter{background:linear-gradient(145deg,#
 #monetizationSection .compact-toggle input{accent-color:#ffbd58}
 #monetizationSection .tree-note,#monetizationSection .tip{display:block;color:#c7b9a9;font-size:10px;line-height:1.65;margin-top:7px}
 #monetizationSection #monetizationStatus{color:#bce9c8}
+
+/* 2048 Android APK + AAB export */
+.export-auth,.export-build-box{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:13px;background:#17132680}
+.export-auth .export-option,.export-build-box .export-option{display:grid;gap:8px}
+.export-auth .export-option strong,.export-build-box .export-option strong{font-size:12px;color:#ffe4b6}
+.export-auth .export-option span,.export-build-box .export-option span{font-size:10px;color:#c6b9aa;line-height:1.5}
+.auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.auth-fields input{min-width:0;width:100%;padding:11px;border-radius:9px;border:1px solid #ffffff28;background:#100d19;color:#fff;font-size:12px}
+.export-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.export-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:0;border-radius:10px;background:linear-gradient(135deg,#ffd18a,#ffb84d);color:#281c31;font-size:11px;font-weight:900;text-decoration:none;cursor:pointer}
+.export-link.secondary{background:#ffffff12;color:#fff0d2;border:1px solid #ffffff28}
+.export-link:disabled,.export-link.is-disabled{opacity:.42;pointer-events:none}
+.auth-status{margin-top:9px;color:#bce9c8;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+#gzBuildButton{width:100%;min-height:50px;font-size:13px}
+.build-progress{margin-top:13px}
+.build-progress-head{display:flex;justify-content:space-between;gap:8px;color:#ffda9a;font-size:12px}
+.build-track{height:9px;margin-top:9px;border-radius:99px;background:#ffffff18;overflow:hidden}
+.build-fill{height:100%;width:0;background:linear-gradient(90deg,#b87935,#ffd18a);border-radius:99px;transition:width .35s ease}
+.build-spinner{display:none;width:13px;height:13px;border:2px solid #ffda9a55;border-top-color:#ffda9a;border-radius:50%;animation:gzSpin .8s linear infinite}
+.build-progress.is-building .build-spinner{display:inline-block}
+@keyframes gzSpin{to{transform:rotate(360deg)}}
+#gzBuildDownloads{padding-top:10px;border-top:1px solid #ffbd5830}
+#gzBuildDownloads[hidden]{display:none}
+#gzBuildDownloads .export-link{flex:1}
+.export-note{margin-top:12px;padding:11px 12px;border:1px solid #ffb84d38;border-radius:10px;background:#ffb84d0b;color:#d9cba9;font-size:10px;line-height:1.6}
+@media(max-width:520px){.auth-fields{grid-template-columns:1fr}.export-actions{display:grid;grid-template-columns:1fr}.export-link{width:100%}}
 </style>
 </head>
 <body>
@@ -1174,7 +1200,25 @@ body.light-mode .settings-panel .asset-meter{background:linear-gradient(145deg,#
 </div></details>
 <details class="builder-section"><summary>10 · Save & Export <span class="section-chevron" aria-hidden="true">⌄</span></summary><div class="builder-section-body">
 <div class="savebar"><button class="btn" id="saveProject">Save settings</button><button class="btn secondary" id="exportProject">Export JSON</button><button class="btn secondary" id="resetSettings">Reset</button></div>
-<p class="smallnote">Settings are saved in this browser. Export JSON to keep a copy of your game configuration. Android APK export will be connected in a later build step.</p>
+<p class="smallnote">Settings are saved in this browser. Export JSON to keep a copy of your game configuration. Use the secure Android build panel below to generate APK + AAB packages.</p><div class="export-auth" id="gamezaarAuth">
+ <div class="export-option">
+  <strong>🔐 GAMEZAAR Account</strong>
+  <span>Sign in with your email and password to build and track your 2048 APK and AAB. Anonymous sign-in is not used.</span>
+  <div class="auth-fields"><input id="gzAuthEmail" type="email" autocomplete="email" placeholder="Email address"><input id="gzAuthPassword" type="password" autocomplete="current-password" placeholder="Password (minimum 6 characters)"></div>
+  <div class="export-actions"><button class="export-link" id="gzSignIn" type="button">Sign in</button><button class="export-link secondary" id="gzSignUp" type="button">Create account</button><button class="export-link secondary" id="gzSignOut" type="button" hidden>Sign out</button></div>
+  <div class="auth-status" id="gzAuthStatus">Please sign in or create your account.</div>
+ </div>
+</div>
+<div class="export-build-box" id="gzBuildBox" hidden>
+ <div class="export-actions"><button class="export-link" id="gzBuildButton" type="button">⚙ Build APK + AAB on this site</button></div>
+ <div class="build-progress" id="gzBuildProgress" hidden>
+  <div class="build-progress-head"><span style="display:flex;align-items:center;gap:8px"><span class="build-spinner" id="gzBuildSpinner" aria-hidden="true"></span><strong id="gzBuildStep">Waiting to start…</strong></span><strong id="gzBuildPercent">0%</strong></div>
+  <div class="build-track"><div class="build-fill" id="gzBuildFill"></div></div>
+  <div class="auth-status" id="gzBuildMessage">Your build status will appear here.</div>
+  <div class="export-actions" id="gzBuildDownloads" hidden><a class="export-link" id="gzDownloadApk" href="#" target="_blank" rel="noopener" hidden>Download APK</a><a class="export-link secondary" id="gzDownloadAab" href="#" target="_blank" rel="noopener" hidden>Download AAB</a></div>
+ </div>
+</div>
+<div class="export-note"><strong>Android Export:</strong> Sign in or create a GAMEZAAR account, then tap Build APK + AAB. Build progress is read from the actual Android workflow. Download links appear here when both packages are ready. The APK installs directly on Android; AAB is for supported app stores. HTML export is not included.</div>
 </div></details>
 <p class="smallnote">Settings are saved in this browser. Export JSON to keep a copy of your game configuration. Android APK export will be connected in a later build step.</p>
 </section>
@@ -1407,5 +1451,25 @@ document.addEventListener('keydown',e=>{const map={ArrowLeft:'left',ArrowRight:'
 let touchStart=null;$('board').addEventListener('touchstart',e=>{const t=e.changedTouches[0];touchStart=[t.clientX,t.clientY];},{passive:true});$('board').addEventListener('touchend',e=>{if(!touchStart)return;const t=e.changedTouches[0],dx=t.clientX-touchStart[0],dy=t.clientY-touchStart[1];touchStart=null;if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));},{passive:true});
 const saved=localStorage.getItem('gamezaar_2048_project');if(saved){try{const s=JSON.parse(saved);$('gameTitle').value=s.title||'2048';$('gameDescription').value=s.description||'';document.querySelector('input[name="appearanceMode"][value="'+(s.appearanceMode==='light'?'light':'dark')+'"]').checked=true;$('appearanceModeToggle').checked=s.appearanceMode!=='light';$('allowPlayerThemeToggle').checked=s.allowPlayerThemeToggle!==false;$('gridSize').value=String(s.gridSize||4);$('targetTile').value=String(s.targetTile||2048);$('showBest').checked=s.showBest!==false;$('soundEnabled').checked=!!s.soundEnabled;$('musicEnabled').checked=!!s.musicEnabled;const vc=s.visualCustomization||{};if(vc.scorePresets){scorePresetState2048.score=vc.scorePresets.score||'icon-star';scorePresetState2048.best=vc.scorePresets.best||'icon-crown';}['gameBgColor','boardBgColor','popupBgColor','popupBorderColor','popupGameTitleColor','popupGameDescColor','scoreBgColor','scoreDisplayTextColor','scoreTextColor','bestScoreTextColor','highScoreBgColor','statusTextColor','popupTitleTextColor','popupBodyTextColor','popupScoreTextColor','popupButtonTextColor','controlTextColor'].forEach(id=>{if(vc[id])$(id).value=vc[id];});['popupGameTitleSize','popupGameTitleWeight','popupGameTitleStyle','popupGameDescSize','popupGameDescWeight','popupGameDescStyle'].forEach(id=>{if(vc[id]!==undefined)$(id).value=String(vc[id]);});if(vc.tileColors)Object.entries(vc.tileColors).forEach(([n,color])=>{if($('tileColor'+n))$('tileColor'+n).value=color;});if(vc.tileTextColors)Object.entries(vc.tileTextColors).forEach(([n,color])=>{if($('tileTextColor'+n))$('tileTextColor'+n).value=color;});if(vc.buttonScale)$('buttonScale').value=String(vc.buttonScale);if(vc.buttonGap!==undefined)$('buttonGap').value=String(vc.buttonGap);if(vc.buttonIconSize!==undefined)$('buttonIconSize').value=String(vc.buttonIconSize);if(vc.buttonIconGap!==undefined)$('buttonIconGap').value=String(vc.buttonIconGap);if(vc.buttonPreset&&$('buttonPreset'))$('buttonPreset').value=vc.buttonPreset;if(vc.logoSize!==undefined)$('logoSize').value=String(vc.logoSize);if(vc.showGameLogo!==undefined)$('showGameLogo').checked=vc.showGameLogo;if(vc.popupBorderEnabled!==undefined)$('popupBorderEnabled').checked=vc.popupBorderEnabled;if(vc.popupAnimationEnabled!==undefined)$('popupAnimationEnabled').checked=vc.popupAnimationEnabled;if(vc.popupAnimationPreset&&$('popupAnimationPreset').querySelector('option[value="'+vc.popupAnimationPreset+'"]'))$('popupAnimationPreset').value=vc.popupAnimationPreset;theme=themes[s.theme]?s.theme:'classic';TILE_VALUES_2048.forEach(n=>{const pair=themes[theme].colors[n]||themes[theme].colors[2048];const savedOverride=vc.tileColorOverrides?.[n];tileColorOverrides[n]=savedOverride!==undefined?!!savedOverride:!!(pair&&($('tileColor'+n).value.toLowerCase()!==pair[0].toLowerCase()||$('tileTextColor'+n).value.toLowerCase()!==pair[1].toLowerCase()));});document.querySelectorAll('.theme').forEach(x=>x.classList.toggle('active',x.dataset.theme===theme));}catch(e){}}
 size=Number($('gridSize').value);syncTileCustomizationOptions2048();syncStudioOptions();applySettings();startGame();
+</script>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const GZ_SUPABASE_URL='https://nrfxlhrarayrkhkobzcv.supabase.co';
+const GZ_SUPABASE_KEY='sb_publishable_YMvA83pWhXdXdzZJw12hvQ_3PLbpVCZ';
+const gzSupabase=createClient(GZ_SUPABASE_URL,GZ_SUPABASE_KEY);
+const q=id=>document.getElementById(id);
+const authStatus=q('gzAuthStatus'),buildButton=q('gzBuildButton');
+function authMessage(message,error=false){authStatus.textContent=message;authStatus.style.color=error?'#ff9b9b':'#bce9c8';}
+function setBusy(busy){q('gzBuildProgress').classList.toggle('is-building',!!busy);buildButton.disabled=!!busy;}
+function setProgress(percent,step,message){q('gzBuildProgress').hidden=false;q('gzBuildFill').style.width=Math.max(0,Math.min(100,percent||0))+'%';q('gzBuildPercent').textContent=(percent||0)+'%';q('gzBuildStep').textContent=step||'Preparing…';q('gzBuildMessage').textContent=message||'';}
+async function updateAuthUI(){const {data:{session}}=await gzSupabase.auth.getSession();const loggedIn=!!session;q('gzAuthEmail').disabled=loggedIn;q('gzAuthPassword').disabled=loggedIn;q('gzSignIn').hidden=loggedIn;q('gzSignUp').hidden=loggedIn;q('gzSignOut').hidden=!loggedIn;q('gzBuildBox').hidden=!loggedIn;if(loggedIn)authMessage('Signed in as '+(session.user.email||'your account')+'. You can start an APK + AAB build.');else authMessage('Please sign in or create your account.');}
+q('gzSignUp').addEventListener('click',async()=>{const email=q('gzAuthEmail').value.trim(),password=q('gzAuthPassword').value;if(!email||password.length<6){authMessage('Enter a valid email and password with at least 6 characters.',true);return;}q('gzSignUp').disabled=true;const {data,error}=await gzSupabase.auth.signUp({email,password});q('gzSignUp').disabled=false;if(error){authMessage(error.message,true);return;}authMessage(data.session?'Account created and signed in.':'Account created. Check your email and verify it, then sign in.');await updateAuthUI();});
+q('gzSignIn').addEventListener('click',async()=>{const email=q('gzAuthEmail').value.trim(),password=q('gzAuthPassword').value;if(!email||!password){authMessage('Enter your email and password.',true);return;}q('gzSignIn').disabled=true;const {error}=await gzSupabase.auth.signInWithPassword({email,password});q('gzSignIn').disabled=false;if(error){authMessage(error.message,true);return;}await updateAuthUI();});
+q('gzSignOut').addEventListener('click',async()=>{const {error}=await gzSupabase.auth.signOut();if(error){authMessage(error.message,true);return;}q('gzBuildProgress').hidden=true;await updateAuthUI();});
+gzSupabase.auth.onAuthStateChange(()=>{updateAuthUI();});
+async function watchExport(jobId){q('gzBuildProgress').hidden=false;let finished=false;const started=Date.now();while(!finished&&Date.now()-started<45*60*1000){const {data,error}=await gzSupabase.from('export_jobs').select('status,progress_percent,progress_step,apk_storage_path,aab_storage_path,error_message').eq('id',jobId).single();if(error){q('gzBuildMessage').textContent='Could not refresh build status: '+error.message;return;}setProgress(Number(data.progress_percent||0),data.progress_step||data.status,data.status==='queued'?'Build is waiting for a GitHub runner.':data.status==='building'?'Android package is being prepared.':data.status==='completed'?'Your APK and AAB are ready.':data.error_message||'');if(data.status==='completed'){setBusy(false);if(data.apk_storage_path){q('gzDownloadApk').href=data.apk_storage_path;q('gzDownloadApk').hidden=false;}if(data.aab_storage_path){q('gzDownloadAab').href=data.aab_storage_path;q('gzDownloadAab').hidden=false;}q('gzBuildDownloads').hidden=false;finished=true;}else if(data.status==='failed'){setBusy(false);q('gzBuildMessage').textContent=data.error_message||'Build failed. Check the build logs.';finished=true;}else await new Promise(resolve=>setTimeout(resolve,5000));}if(!finished){setBusy(false);q('gzBuildMessage').textContent='Build is taking longer than expected. Reload this page; status remains saved in your account.';}}
+buildButton.addEventListener('click',async()=>{buildButton.textContent='Building…';setBusy(true);q('gzBuildDownloads').hidden=true;q('gzDownloadApk').hidden=true;q('gzDownloadAab').hidden=true;setProgress(0,'Queued','Sending your build request securely…');try{const {data:{session}}=await gzSupabase.auth.getSession();if(!session)throw new Error('Please sign in again.');const saveButton=q('saveProject');if(saveButton)saveButton.click();const projectSettings=typeof window.settings==='function'?window.settings():JSON.parse(localStorage.getItem('gamezaar_2048_project')||'null');if(!projectSettings)throw new Error('Could not read your 2048 settings. Tap Save settings and try again.');const name=String(projectSettings.title||q('gameTitle').value||'2048').trim().slice(0,40);const {data,error}=await gzSupabase.functions.invoke('create-export-job',{body:{project:{name,type:'2048 Puzzle',settings:projectSettings}}});if(error)throw error;if(!data?.job?.id)throw new Error(data?.error||'Could not create export job.');await watchExport(data.job.id);}catch(error){q('gzBuildMessage').textContent=error.message||'Could not start build.';setBusy(false);}finally{buildButton.textContent='⚙ Build APK + AAB on this site';}});
+updateAuthUI();
 </script>
 </body></html>
