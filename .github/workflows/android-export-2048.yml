@@ -1,0 +1,517 @@
+name: GAMEZAAR Android Export — 2048
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 'Supabase export job ID'
+        required: false
+        type: string
+      project_id:
+        description: 'GAMEZAAR project ID'
+        required: false
+        type: string
+      game_type:
+        description: 'GAMEZAAR game template'
+        required: false
+        type: string
+        default: '2048 Puzzle'
+  push:
+    paths:
+      - 'android-export/**'
+      - '2048-editor.html'
+      - '.github/workflows/android-export.yml'
+
+concurrency:
+  group: gamezaar-android-export-2048
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark export as building
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"status":"building","progress_percent":5,"progress_step":"Preparing Android build","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare 2048 editor as the Android web app
+        run: cp 2048-editor.html android-export/www/index.html
+
+      - name: Prepare default AdMob test configuration
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("android-export/www/gamezaar-admob-config.json")
+          if not p.exists():
+              p.write_text(json.dumps({"testMode":True,"bannerOn":False,"interstitialOn":False,"rewardedOn":False}))
+          PY
+
+      - name: Load creator project and configure this Android app
+        if: ${{ github.event.inputs.project_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PROJECT_ID: ${{ github.event.inputs.project_id }}
+        run: |
+          set -e
+          test -n "$SUPABASE_URL" && test -n "$SUPABASE_SERVICE_ROLE_KEY"
+          curl --fail-with-body -sS "$SUPABASE_URL/rest/v1/game_projects?select=id,name,game_type,settings&id=eq.$PROJECT_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Accept: application/json" > /tmp/gamezaar-project.json
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+
+          rows=json.loads(Path("/tmp/gamezaar-project.json").read_text())
+          if not rows:
+              raise SystemExit("Creator project was not found in Supabase.")
+          project=rows[0]
+          if project.get("game_type") != "2048 Puzzle":
+              raise SystemExit("This Android workflow only accepts 2048 Puzzle projects.")
+          settings=project.get("settings") or {}
+          if not isinstance(settings,dict):
+              raise SystemExit("Creator game settings are invalid.")
+          settings["title"]=project["name"]
+          monetization=settings.get("monetization") or {}
+          Path("android-export/www/gamezaar-admob-config.json").write_text(json.dumps({
+              "testMode":monetization.get("testMode",True) is not False,
+              "appId":monetization.get("appId",""),
+              "bannerOn":monetization.get("bannerOn",False) is True,
+              "bannerId":monetization.get("bannerId",""),
+              "bannerPosition":monetization.get("bannerPosition","bottom"),
+              "interstitialOn":monetization.get("interstitialOn",False) is True,
+              "interstitialId":monetization.get("interstitialId",""),
+              "rewardedOn":monetization.get("rewardedOn",False) is True,
+              "rewardedId":monetization.get("rewardedId","")
+          },separators=(",",":")))
+
+          css = """
+          html.gz-exported-game,html.gz-exported-game body{
+            width:100%;height:100%;min-height:100%;margin:0;padding:0;overflow:hidden;background:#171326;
+          }
+          html.gz-exported-game body>header,
+          html.gz-exported-game body>.wrap>.top,
+          html.gz-exported-game .settings-panel,
+          html.gz-exported-game .preview-fab,
+          html.gz-exported-game #gamezaarAuth,
+          html.gz-exported-game #gzBuildBox,
+          html.gz-exported-game #exportSystem,
+          html.gz-exported-game .savebar{display:none!important}
+          html.gz-exported-game main.wrap{
+            position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+            max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+          }
+          html.gz-exported-game .layout{display:block!important;width:100%!important;height:100%!important;margin:0!important}
+          html.gz-exported-game .preview-panel{display:none!important}
+          html.gz-exported-game .preview-overlay,
+          html.gz-exported-game .preview-overlay.open{
+            position:fixed!important;inset:0!important;z-index:20!important;display:flex!important;
+            width:100vw!important;height:100dvh!important;max-height:none!important;padding:0!important;
+            margin:0!important;align-items:stretch!important;justify-content:stretch!important;
+            overflow:hidden!important;background:#171326!important;
+          }
+          html.gz-exported-game .preview-dialog{
+            position:relative!important;width:100%!important;height:100%!important;max-height:none!important;
+            margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+            overflow:hidden!important;background:transparent!important;box-shadow:none!important;
+          }
+          html.gz-exported-game .preview-dialog-head{display:none!important}
+          html.gz-exported-game #previewMount{
+            display:flex!important;align-items:center!important;justify-content:center!important;
+            width:100%!important;height:100%!important;min-height:0!important;padding:12px!important;
+            overflow:hidden!important;background:transparent!important;
+          }
+          html.gz-exported-game .game-wrap{
+            width:min(100%,560px)!important;max-width:560px!important;max-height:100%!important;
+            margin:auto!important;overflow:visible!important;
+          }
+          html.gz-exported-game .board{width:min(100%,min(88vw,480px))!important;aspect-ratio:1!important;margin-left:auto!important;margin-right:auto!important}
+          html.gz-exported-game .game-head{gap:8px!important}
+          html.gz-exported-game .game-actions{flex-shrink:0!important}
+          html.gz-exported-game .splash-overlay,
+          html.gz-exported-game .start-screen,
+          html.gz-exported-game #resultOverlay{z-index:50!important}
+          """
+          boot_data=json.dumps({"id":project["id"],"name":project["name"],"type":project["game_type"],"settings":settings},ensure_ascii=False,separators=(",",":")).replace("</","<\\/")
+          boot = """
+          (function(){
+            const p=BOOT_DATA,s=p.settings||{},v=s.visualCustomization||{},m=s.monetization||{};
+            const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!==undefined&&value!==null)el.value=String(value);};
+            const check=(id,value)=>{const el=document.getElementById(id);if(el)el.checked=value===true;};
+            document.documentElement.classList.add('gz-exported-game');
+            document.title=p.name||s.title||'2048';
+            localStorage.setItem('gamezaar_current_project',JSON.stringify({id:p.id,name:p.name,type:p.type,createdAt:new Date().toISOString()}));
+            localStorage.setItem('gamezaar_2048_project',JSON.stringify(s));
+            set('gameTitle',p.name||s.title||'2048');set('gameDescription',s.description||'');
+            set('gridSize',s.gridSize||4);set('targetTile',s.targetTile||2048);
+            set('theme',s.theme||'classic');
+            if(typeof theme!=='undefined')theme=s.theme||'classic';
+            const mode=s.appearanceMode==='light'?'light':'dark';
+            const modeRadio=document.querySelector('input[name="appearanceMode"][value="'+mode+'"]');
+            if(modeRadio)modeRadio.checked=true;
+            check('appearanceModeToggle',mode==='dark');
+            check('allowPlayerThemeToggle',s.allowPlayerThemeToggle!==false);
+            check('showBest',s.showBest!==false);check('soundEnabled',s.soundEnabled===true);check('musicEnabled',s.musicEnabled===true);
+            for(const [key,value] of Object.entries(v)){if(key==='tileColorOverrides')continue;const id=key.startsWith('tileColors')?'tileColor'+key.slice(10):key.startsWith('tileTextColors')?'tileTextColor'+key.slice(14):key;if(document.getElementById(id)&&typeof value!=='object')set(id,value);}
+            if(s.assets&&typeof assetData!=='undefined')Object.assign(assetData,s.assets);
+            if(v.tileColorOverrides&&typeof tileColorOverrides!=='undefined')Object.assign(tileColorOverrides,v.tileColorOverrides);
+            const networks=m.networks||{};
+            check('mediationAppLovin',networks.applovin);check('mediationUnity',networks.unity);check('mediationMeta',networks.meta);check('mediationPangle',networks.pangle);check('mediationInMobi',networks.inmobi);check('mediationMintegral',networks.mintegral);
+            check('monetizationBanner',m.bannerOn);check('monetizationInterstitial',m.interstitialOn);check('monetizationRewarded',m.rewardedOn);check('monetizationTestMode',m.testMode!==false);
+            set('monetizationAppId',m.appId||'');set('monetizationBannerId',m.bannerId||'');set('monetizationBannerPosition',m.bannerPosition||'bottom');set('monetizationInterstitialId',m.interstitialId||'');set('monetizationRewardedId',m.rewardedId||'');
+            if(typeof syncTileCustomizationOptions2048==='function')syncTileCustomizationOptions2048();
+            if(typeof syncStudioOptions==='function')syncStudioOptions();
+            if(typeof applySettings==='function')applySettings();
+            if(typeof startGame==='function')startGame();
+            if(typeof setPlayerTheme==='function')setPlayerTheme(mode,false);
+            if(typeof previewOverlay!=='undefined')previewOverlay.classList.add('open');
+            if(typeof showGameSplash==='function')showGameSplash();
+          })();
+          """.replace("BOOT_DATA",boot_data)
+          html_path=Path("android-export/www/index.html")
+          html=html_path.read_text()
+          match=re.search(r"<script>([\\s\\S]*?function settings\\(\\)\\{return \\{type:'2048 Puzzle'.*?</script>",html)
+          if not match:
+              raise SystemExit("Could not locate the 2048 game runtime script for project injection.")
+          main_script=match.group(0)
+          main_script=main_script.replace("</script>",boot+"</script>",1)
+          html=html.replace(match.group(0),main_script,1)
+          html=html.replace("</body>",'<script src="admob-runtime.bundle.js"></script>\\n</body>',1)
+          html_path.write_text(html)
+          config_path=Path("android-export/capacitor.config.json")
+          config=json.loads(config_path.read_text())
+          safe_id=re.sub(r"[^a-f0-9]","",project["id"].lower())[:12]
+          config["appId"]="in.gamezaar.creator.g"+safe_id
+          config["appName"]=project["name"][:40]
+          config_path.write_text(json.dumps(config,indent=2)+"\\n")
+          print("Configured 2048 Android package for:",project["name"])
+          PY
+      - name: Progress — Source ready
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"progress_percent":12,"progress_step":"Source code ready","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Progress — Android tools
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"progress_percent":25,"progress_step":"Android tools installed","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android build packages
+        run: yes | sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Progress — Dependencies
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"progress_percent":38,"progress_step":"Installing app dependencies","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Install Capacitor and AdMob dependencies
+        working-directory: android-export
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:admob
+
+      - name: Validate exported game JavaScript
+        working-directory: android-export
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.items=[]; self.active=False; self.current=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower()=="script":
+                      attrs=dict(attrs)
+                      self.active="src" not in attrs and attrs.get("type","").lower() not in ("application/json","application/ld+json")
+                      self.current=[]
+              def handle_data(self, data):
+                  if self.active: self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower()=="script" and self.active:
+                      self.items.append("".join(self.current)); self.active=False
+          parser=Scripts(); parser.feed(Path("www/index.html").read_text())
+          files=[]
+          for i, source in enumerate(parser.items):
+              if source.strip():
+                  p=Path(f"/tmp/gamezaar-inline-{i}.js"); p.write_text(source); files.append(str(p))
+          if not files: raise SystemExit("No inline game scripts were found to validate.")
+          Path("/tmp/gamezaar-inline-files.txt").write_text("\n".join(files))
+          print("Prepared",len(files),"inline script(s) for syntax validation.")
+          PY
+          while IFS= read -r file; do node --check "$file"; done < /tmp/gamezaar-inline-files.txt
+
+
+      - name: Progress — Android project
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"progress_percent":52,"progress_step":"Generating Android project","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Generate Android project
+        working-directory: android-export
+        run: npx cap add android
+
+      - name: Configure Google AdMob Android application ID
+        working-directory: android-export
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          config=json.loads(Path("www/gamezaar-admob-config.json").read_text())
+          test_mode=config.get("testMode", True) is not False
+          sample_app_id="ca-app-pub-3940256099942544~3347511713"
+          active_ads=any(config.get(key, False) is True for key in ("bannerOn","interstitialOn","rewardedOn"))
+          if not test_mode and active_ads:
+              missing_units=[name for name, enabled, unit in (
+                  ("Banner", config.get("bannerOn", False), config.get("bannerId")),
+                  ("Interstitial", config.get("interstitialOn", False), config.get("interstitialId")),
+                  ("Rewarded", config.get("rewardedOn", False), config.get("rewardedId"))
+              ) if enabled and not str(unit or "").strip()]
+              if missing_units:
+                  raise SystemExit("Production Ad Unit ID missing for: "+", ".join(missing_units))
+          app_id=sample_app_id if test_mode or not active_ads else str(config.get("appId") or "").strip()
+          if not app_id:
+              raise SystemExit("Production AdMob App ID is required when Test Mode is OFF. Add it in Monetization & Ads.")
+          manifest=Path("android/app/src/main/AndroidManifest.xml")
+          source=manifest.read_text()
+          metadata='<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />'
+          if "com.google.android.gms.ads.APPLICATION_ID" not in source:
+              source=source.replace("</application>", "        "+metadata+"\n    </application>")
+          manifest.write_text(source)
+          strings=Path("android/app/src/main/res/values/strings.xml")
+          strings.parent.mkdir(parents=True, exist_ok=True)
+          xml=strings.read_text() if strings.exists() else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
+          entry=f'<string name="admob_app_id">{app_id}</string>'
+          if re.search(r'<string name="admob_app_id">.*?</string>', xml):
+              xml=re.sub(r'<string name="admob_app_id">.*?</string>', entry, xml)
+          else:
+              xml=xml.replace("</resources>", "    "+entry+"\n</resources>")
+          strings.write_text(xml)
+          print("AdMob App ID configured:", "Google test App ID" if test_mode else "creator production App ID")
+          PY
+
+      - name: Progress — App configuration
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"progress_percent":66,"progress_step":"Configuring full-screen app","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Enable immersive full-screen Android display
+        working-directory: android-export
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = next(Path("android/app/src/main/java").rglob("MainActivity.java"), None)
+          if p is None:
+              raise SystemExit("Capacitor MainActivity.java not found")
+          s = p.read_text()
+          if "SYSTEM_UI_FLAG_IMMERSIVE_STICKY" not in s:
+              lines = s.splitlines()
+              lines.insert(1, "")
+              lines.insert(2, "import android.view.View;")
+              s = "\n".join(lines)
+              method = '''
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) {
+                      getWindow().getDecorView().setSystemUiVisibility(
+                          View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                          | View.SYSTEM_UI_FLAG_FULLSCREEN
+                          | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                          | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                          | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                          | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                      );
+                  }
+              }
+              '''
+              pos = s.rfind("}")
+              s = s[:pos] + method + "\n" + s[pos:]
+              p.write_text(s)
+          print("Immersive full-screen enabled in", p)
+          PY
+
+      - name: Sync web package
+        working-directory: android-export
+        run: npx cap sync android
+
+      - name: Progress — APK and AAB build
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"progress_percent":76,"progress_step":"Building APK and AAB","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Build APK and AAB
+        working-directory: android-export
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+
+      - name: Progress — Publishing downloads
+        if: ${{ github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"progress_percent":93,"progress_step":"Publishing APK and AAB downloads","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Prepare release files
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          mkdir -p release-files
+          cp android-export/android/app/build/outputs/apk/debug/app-debug.apk release-files/gamezaar.apk
+          cp android-export/android/app/build/outputs/bundle/release/app-release.aab release-files/gamezaar.aab
+
+      - name: Publish APK and AAB to GitHub Releases
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gamezaar-build-${{ github.run_number }}
+          name: GAMEZAAR Android Build #${{ github.run_number }}
+          body: |
+            GAMEZAAR Android export.
+            Commit: ${{ github.sha }}
+            Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          files: |
+            release-files/gamezaar.apk
+            release-files/gamezaar.aab
+          fail_on_unmatched_files: true
+          make_latest: true
+
+      - name: Mark export complete with GitHub download links
+        if: ${{ success() && github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+          RELEASE_TAG: gamezaar-build-${{ github.run_number }}
+        run: |
+          set -e
+          APK_URL="https://github.com/pranab14220/Gamezaar-Studio/releases/download/$RELEASE_TAG/gamezaar.apk"
+          AAB_URL="https://github.com/pranab14220/Gamezaar-Studio/releases/download/$RELEASE_TAG/gamezaar.aab"
+          curl --fail-with-body -sS -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: return=minimal" \
+            -d '{"status":"completed","progress_percent":100,"progress_step":"Ready to download","apk_storage_path":"'"$APK_URL"'","aab_storage_path":"'"$AAB_URL"'","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+
+      - name: Mark export failed
+        if: ${{ failure() && github.event.inputs.job_id != '' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+        run: |
+          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            curl --silent --show-error -X PATCH "$SUPABASE_URL/rest/v1/export_jobs?id=eq.$JOB_ID" \
+              -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Content-Type: application/json" \
+              -H "Prefer: return=minimal" \
+              -d '{"status":"failed","progress_step":"Build failed","error_message":"Android build failed. Check the build log.","updated_at":"'$(date -u +%Y-%m-%dT%H:%M:%SZ)'"}'
+          fi
+
+      - name: Upload APK and AAB build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamezaar-android-builds
+          path: |
+            android-export/android/app/build/outputs/apk/debug/app-debug.apk
+            android-export/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
