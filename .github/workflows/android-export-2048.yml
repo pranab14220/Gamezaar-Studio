@@ -191,7 +191,7 @@ jobs:
             if(typeof startGame==='function')startGame();
             if(typeof setPlayerTheme==='function')setPlayerTheme(mode,false);
             if(typeof previewOverlay!=='undefined')previewOverlay.classList.add('open');
-            if(typeof showResultPopup==='function'&&window.GAMEZAAR_ADS){const originalResultPopup=showResultPopup;showResultPopup=function(type){originalResultPopup(type);if(type!=='win')setTimeout(()=>window.GAMEZAAR_ADS.showInterstitial().catch(()=>{}),900);};}
+            if(typeof showResultPopup==='function'){const originalResultPopup=showResultPopup;showResultPopup=function(type){originalResultPopup(type);if(type!=='win'&&window.GAMEZAAR_ADS?.showInterstitial)setTimeout(()=>window.GAMEZAAR_ADS.showInterstitial().catch(()=>{}),900);};}
             if(typeof showGameSplash==='function')showGameSplash();
           })();
           """.replace("BOOT_DATA",boot_data)
