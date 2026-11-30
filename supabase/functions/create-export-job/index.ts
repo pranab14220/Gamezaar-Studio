@@ -56,8 +56,8 @@ Deno.serve(async (req: Request) => {
     const gameType = typeof body.project.type === "string" ? body.project.type : "";
     const settings = body.project.settings;
     if (!name) return json({ error: "Enter a name for your game before exporting." }, 400);
-    if (gameType !== "Car Traffic Racing") {
-      return json({ error: "Custom APK export is currently available for Car Traffic Racing only." }, 400);
+    if (!["Car Traffic Racing", "2048 Puzzle"].includes(gameType)) {
+      return json({ error: "This game template does not have an Android export builder yet." }, 400);
     }
     if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
       return json({ error: "The saved game settings are missing. Save your project and try again." }, 400);
@@ -100,8 +100,11 @@ Deno.serve(async (req: Request) => {
     .single();
   if (insertError || !job) return json({ error: "Could not create export job" }, 500);
 
+  const workflowFile = body.project?.type === "2048 Puzzle"
+    ? "android-export-2048.yml"
+    : "android-export.yml";
   const dispatch = await fetch(
-    "https://api.github.com/repos/pranab14220/Gamezaar-Studio/actions/workflows/android-export.yml/dispatches",
+    `https://api.github.com/repos/pranab14220/Gamezaar-Studio/actions/workflows/${workflowFile}/dispatches`,
     {
       method: "POST",
       headers: {
@@ -113,7 +116,11 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         ref: "main",
-        inputs: { job_id: job.id, project_id: projectId ?? "" },
+        inputs: {
+          job_id: job.id,
+          project_id: projectId ?? "",
+          game_type: typeof body.project?.type === "string" ? body.project.type : "Car Traffic Racing",
+        },
       }),
     },
   );
