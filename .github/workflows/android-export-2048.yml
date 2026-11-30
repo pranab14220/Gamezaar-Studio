@@ -171,6 +171,7 @@ jobs:
             check('appearanceModeToggle',mode==='dark');
             check('allowPlayerThemeToggle',s.allowPlayerThemeToggle!==false);
             check('showBest',s.showBest!==false);check('soundEnabled',s.soundEnabled===true);check('musicEnabled',s.musicEnabled===true);
+            if(typeof syncTileCustomizationOptions2048==='function')syncTileCustomizationOptions2048();
             for(const [id,value] of Object.entries(v)){if(id==='tileColorOverrides'||id==='tileColors'||id==='tileTextColors'||id==='scorePresets'||typeof value==='object')continue;set(id,value);}
             for(const [n,color] of Object.entries(v.tileColors||{}))set('tileColor'+n,color);
             for(const [n,color] of Object.entries(v.tileTextColors||{}))set('tileTextColor'+n,color);
@@ -181,7 +182,6 @@ jobs:
             check('mediationAppLovin',networks.applovin);check('mediationUnity',networks.unity);check('mediationMeta',networks.meta);check('mediationPangle',networks.pangle);check('mediationInMobi',networks.inmobi);check('mediationMintegral',networks.mintegral);
             check('monetizationBanner',m.bannerOn);check('monetizationInterstitial',m.interstitialOn);check('monetizationRewarded',m.rewardedOn);check('monetizationTestMode',m.testMode!==false);
             set('monetizationAppId',m.appId||'');set('monetizationBannerId',m.bannerId||'');set('monetizationBannerPosition',m.bannerPosition||'bottom');set('monetizationInterstitialId',m.interstitialId||'');set('monetizationRewardedId',m.rewardedId||'');
-            if(typeof syncTileCustomizationOptions2048==='function')syncTileCustomizationOptions2048();
             if(typeof syncStudioOptions==='function')syncStudioOptions();
             if(typeof applySettings==='function')applySettings();
             if(typeof startGame==='function')startGame();
