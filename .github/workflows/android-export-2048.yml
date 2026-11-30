@@ -140,6 +140,8 @@ jobs:
             width:100%!important;height:100%!important;min-height:0!important;padding:12px!important;
             overflow:hidden!important;background:transparent!important;
           }
+          html.gz-exported-game.gz-banner-bottom #previewMount{padding-bottom:calc(12px + 50px + env(safe-area-inset-bottom))!important}
+          html.gz-exported-game.gz-banner-top #previewMount{padding-top:calc(12px + 50px + env(safe-area-inset-top))!important}
           html.gz-exported-game .game-wrap{
             width:min(100%,560px)!important;max-width:560px!important;max-height:100%!important;
             margin:auto!important;overflow:visible!important;
@@ -161,6 +163,8 @@ jobs:
             document.title=p.name||s.title||'2048';
             localStorage.setItem('gamezaar_current_project',JSON.stringify({id:p.id,name:p.name,type:p.type,createdAt:new Date().toISOString()}));
             localStorage.setItem('gamezaar_2048_project',JSON.stringify(s));
+            localStorage.setItem('gamezaar_racing_settings',JSON.stringify(s));
+            if(m.bannerOn)document.documentElement.classList.add('gz-banner-'+(m.bannerPosition==='top'?'top':'bottom'));
             set('gameTitle',p.name||s.title||'2048');set('gameDescription',s.description||'');
             set('gridSize',s.gridSize||4);set('targetTile',s.targetTile||2048);
             set('theme',s.theme||'classic');
@@ -187,6 +191,7 @@ jobs:
             if(typeof startGame==='function')startGame();
             if(typeof setPlayerTheme==='function')setPlayerTheme(mode,false);
             if(typeof previewOverlay!=='undefined')previewOverlay.classList.add('open');
+            if(typeof showResultPopup==='function'&&window.GAMEZAAR_ADS){const originalResultPopup=showResultPopup;showResultPopup=function(type){originalResultPopup(type);if(type!=='win')setTimeout(()=>window.GAMEZAAR_ADS.showInterstitial().catch(()=>{}),900);};}
             if(typeof showGameSplash==='function')showGameSplash();
           })();
           """.replace("BOOT_DATA",boot_data)
@@ -472,7 +477,7 @@ jobs:
             release-files/gamezaar.apk
             release-files/gamezaar.aab
           fail_on_unmatched_files: true
-          make_latest: true
+          make_latest: false
 
       - name: Mark export complete with GitHub download links
         if: ${{ success() && github.event.inputs.job_id != '' }}
