@@ -20,7 +20,7 @@ on:
     paths:
       - 'android-export/**'
       - '2048-editor.html'
-      - '.github/workflows/android-export.yml'
+      - '.github/workflows/android-export-2048.yml'
 
 concurrency:
   group: gamezaar-android-export-2048
@@ -171,7 +171,10 @@ jobs:
             check('appearanceModeToggle',mode==='dark');
             check('allowPlayerThemeToggle',s.allowPlayerThemeToggle!==false);
             check('showBest',s.showBest!==false);check('soundEnabled',s.soundEnabled===true);check('musicEnabled',s.musicEnabled===true);
-            for(const [key,value] of Object.entries(v)){if(key==='tileColorOverrides')continue;const id=key.startsWith('tileColors')?'tileColor'+key.slice(10):key.startsWith('tileTextColors')?'tileTextColor'+key.slice(14):key;if(document.getElementById(id)&&typeof value!=='object')set(id,value);}
+            for(const [id,value] of Object.entries(v)){if(id==='tileColorOverrides'||id==='tileColors'||id==='tileTextColors'||id==='scorePresets'||typeof value==='object')continue;set(id,value);}
+            for(const [n,color] of Object.entries(v.tileColors||{}))set('tileColor'+n,color);
+            for(const [n,color] of Object.entries(v.tileTextColors||{}))set('tileTextColor'+n,color);
+            if(v.scorePresets&&typeof scorePresetState2048!=='undefined')Object.assign(scorePresetState2048,v.scorePresets);
             if(s.assets&&typeof assetData!=='undefined')Object.assign(assetData,s.assets);
             if(v.tileColorOverrides&&typeof tileColorOverrides!=='undefined')Object.assign(tileColorOverrides,v.tileColorOverrides);
             const networks=m.networks||{};
@@ -189,20 +192,20 @@ jobs:
           """.replace("BOOT_DATA",boot_data)
           html_path=Path("android-export/www/index.html")
           html=html_path.read_text()
-          match=re.search(r"<script>([\\s\\S]*?function settings\\(\\)\\{return \\{type:'2048 Puzzle'.*?</script>",html)
+          match=re.search(r"<script>([\s\S]*?function settings\(\)\{return \{type:'2048 Puzzle'.*?</script>",html)
           if not match:
               raise SystemExit("Could not locate the 2048 game runtime script for project injection.")
           main_script=match.group(0)
           main_script=main_script.replace("</script>",boot+"</script>",1)
           html=html.replace(match.group(0),main_script,1)
-          html=html.replace("</body>",'<script src="admob-runtime.bundle.js"></script>\\n</body>',1)
+          html=html.replace("</body>",'<script src="admob-runtime.bundle.js"></script>\n</body>',1)
           html_path.write_text(html)
           config_path=Path("android-export/capacitor.config.json")
           config=json.loads(config_path.read_text())
           safe_id=re.sub(r"[^a-f0-9]","",project["id"].lower())[:12]
           config["appId"]="in.gamezaar.creator.g"+safe_id
           config["appName"]=project["name"][:40]
-          config_path.write_text(json.dumps(config,indent=2)+"\\n")
+          config_path.write_text(json.dumps(config,indent=2)+"\n")
           print("Configured 2048 Android package for:",project["name"])
           PY
       - name: Progress — Source ready
