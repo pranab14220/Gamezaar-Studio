@@ -1038,55 +1038,88 @@ body.light-mode .settings-panel .asset-meter{background:linear-gradient(145deg,#
 .score-edit-grid .score-edit-card .score-preset-option>span{width:100%;min-height:16px;max-height:20px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:clamp(9px,2.8vw,11px);line-height:1}
 .score-edit-grid .score-edit-card .score-preset-option small{width:100%;min-height:11px;max-height:13px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1;font-size:7px}
 /* Monetization section — matched to Racing Studio */
-#monetizationSection{border:1px solid #c58b45;background:linear-gradient(145deg,#352744,#211a31);box-shadow:0 0 0 1px #ffbd5820,inset 0 1px #ffffff12}
-#monetizationSection>summary{color:#ffd18a;background:linear-gradient(100deg,#6a472d,#49304d);font-weight:900}
-#monetizationSection>summary:before{content:"";width:4px;height:18px;border-radius:5px;background:#ffbd58;margin-right:9px}
+#monetizationSection{
+ border:1px solid #d99a3f88;
+ background:
+  radial-gradient(ellipse at 100% 0%,#ffbd581c,transparent 42%),
+  linear-gradient(145deg,#201a2b 0%,#100f18 58%,#21182a 100%);
+ box-shadow:0 12px 30px #0008,0 0 0 1px #ffbd5810,inset 0 1px 0 #ffffff12;
+}
+#monetizationSection>summary{
+ min-height:58px;padding:15px 16px;
+ background:linear-gradient(100deg,#342638,#17131f 70%,#302016);
+ color:#ffe0a0;font-size:14px;letter-spacing:.15px;
+}
+#monetizationSection>summary:before{
+ content:"✦";display:grid;place-items:center;flex:none;
+ width:27px;height:27px;margin-right:2px;border:1px solid #ffca7566;
+ border-radius:9px;background:linear-gradient(145deg,#ffda91,#bd762c);
+ color:#281b25;font-size:15px;text-shadow:none;
+ box-shadow:0 0 15px #ffb84d30;
+}
 #monetizationSection>summary .section-chevron{margin-left:auto}
-#monetizationSection[open]>summary{border-bottom:1px solid #d49a4b55}
+#monetizationSection[open]>summary{
+ background:linear-gradient(100deg,#3b2a32,#1a151e 72%,#332116);
+ border-bottom-color:#ffbd5838;
+}
 #monetizationSection .builder-section-body{padding:13px 14px 16px}
-#monetizationSection .sound-option,#monetizationSection .tree-option{background:#ffffff08;border:1px solid #ffffff20;border-radius:11px}
+#monetizationSection .sound-option,
+#monetizationSection .tree-option{
+ border:1px solid #ffcf8030;border-radius:13px;
+ background:linear-gradient(145deg,#211c2a,#15131c);
+ box-shadow:inset 0 1px 0 #ffffff0b,0 5px 14px #0003;
+}
 #monetizationSection .sound-option{padding:13px;margin-bottom:10px}
-#monetizationSection .sound-option-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #monetizationSection .sound-option-head strong{color:#fff0d2;font-size:12px}
-#monetizationSection .sound-option-head small{display:block;color:#bdb2c2;font-size:10px;margin-top:3px}
+#monetizationSection .sound-option-head small{color:#bdb2c2}
+#monetizationSection .sound-option-head input[type=checkbox]{
+ width:42px;height:24px;border:1px solid #806b50;background:#39313b;
+}
+#monetizationSection .sound-option-head input[type=checkbox]:before{
+ width:18px;height:18px;top:2px;left:2px;
+}
+#monetizationSection .sound-option-head input[type=checkbox]:checked:before{transform:translateX(18px)}
 #monetizationSection .field{margin:13px 0}
-#monetizationSection .field label{display:block;color:#e6d2ae;font-weight:750;font-size:11px;margin-bottom:6px}
-#monetizationSection .field input[type=text],#monetizationSection .field select{width:100%;min-width:0;background:#171326;color:#fff;border:1px solid #ffffff28;border-radius:8px;padding:10px;font-size:12px}
-#monetizationSection .section-title{color:#ffd18a;font-size:11px;font-weight:900;margin:15px 0 8px}
-#monetizationSection .tree-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#monetizationSection .tree-option{padding:9px;font-size:11px;color:#f8f5ff;display:flex;align-items:center;gap:7px}
+#monetizationSection .field label{color:#e6d2ae;font-weight:750;font-size:11px}
+#monetizationSection .field input[type=text],
+#monetizationSection .field select{
+ border:1px solid #a77b4a66;border-radius:10px;
+ background:linear-gradient(180deg,#100f17,#19151f);
+ color:#fff3dc;min-height:43px;
+ box-shadow:inset 0 1px 4px #0008;
+}
+#monetizationSection .field input:focus,
+#monetizationSection .field select:focus{
+ border-color:#ffca75;box-shadow:0 0 0 3px #ffbd5820,0 0 16px #ffbd5815;
+}
+#monetizationSection .section-title{
+ color:#ffcf83;border-bottom-color:#ffbd5838;
+ letter-spacing:.7px;text-transform:uppercase;font-size:10px;
+}
+#monetizationSection .tree-option{
+ min-height:54px;aspect-ratio:auto;flex-direction:row;justify-content:flex-start;
+ padding:10px 9px;font-size:10px;text-align:left;
+}
+#monetizationSection .tree-option:has(input:checked){
+ border-color:#ffbd58;background:linear-gradient(135deg,#493321,#241b22);
+ box-shadow:0 0 0 1px #ffbd5828,0 5px 15px #0004;
+}
 #monetizationSection .tree-option input{accent-color:#ffbd58;width:15px;height:15px}
-#monetizationSection .tag{font-size:9px;color:#ffcf83;background:#ffbd5818;padding:5px 8px;border-radius:20px}
-#monetizationSection .compact-toggle{display:flex;align-items:center;gap:8px;color:#ffe0a0;font-size:11px;font-weight:800;margin:12px 0}
-#monetizationSection .compact-toggle input{accent-color:#ffbd58}
-#monetizationSection .tree-note,#monetizationSection .tip{display:block;color:#c7b9a9;font-size:10px;line-height:1.65;margin-top:7px}
-#monetizationSection #monetizationStatus{color:#bce9c8}
-
-/* 2048 Android APK + AAB export */
-.export-auth,.export-build-box{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:13px;background:#17132680}
-.export-auth .export-option,.export-build-box .export-option{display:grid;gap:8px}
-.export-auth .export-option strong,.export-build-box .export-option strong{font-size:12px;color:#ffe4b6}
-.export-auth .export-option span,.export-build-box .export-option span{font-size:10px;color:#c6b9aa;line-height:1.5}
-.auth-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.auth-fields input{min-width:0;width:100%;padding:11px;border-radius:9px;border:1px solid #ffffff28;background:#100d19;color:#fff;font-size:12px}
-.export-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.export-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:0;border-radius:10px;background:linear-gradient(135deg,#ffd18a,#ffb84d);color:#281c31;font-size:11px;font-weight:900;text-decoration:none;cursor:pointer}
-.export-link.secondary{background:#ffffff12;color:#fff0d2;border:1px solid #ffffff28}
-.export-link:disabled,.export-link.is-disabled{opacity:.42;pointer-events:none}
-.auth-status{margin-top:9px;color:#bce9c8;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
-#gzBuildButton{width:100%;min-height:50px;font-size:13px}
-.build-progress{margin-top:13px}
-.build-progress-head{display:flex;justify-content:space-between;gap:8px;color:#ffda9a;font-size:12px}
-.build-track{height:9px;margin-top:9px;border-radius:99px;background:#ffffff18;overflow:hidden}
-.build-fill{height:100%;width:0;background:linear-gradient(90deg,#b87935,#ffd18a);border-radius:99px;transition:width .35s ease}
-.build-spinner{display:none;width:13px;height:13px;border:2px solid #ffda9a55;border-top-color:#ffda9a;border-radius:50%;animation:gzSpin .8s linear infinite}
-.build-progress.is-building .build-spinner{display:inline-block}
-@keyframes gzSpin{to{transform:rotate(360deg)}}
-#gzBuildDownloads{padding-top:10px;border-top:1px solid #ffbd5830}
-#gzBuildDownloads[hidden]{display:none}
-#gzBuildDownloads .export-link{flex:1}
-.export-note{margin-top:12px;padding:11px 12px;border:1px solid #ffb84d38;border-radius:10px;background:#ffb84d0b;color:#d9cba9;font-size:10px;line-height:1.6}
-@media(max-width:520px){.auth-fields{grid-template-columns:1fr}.export-actions{display:grid;grid-template-columns:1fr}.export-link{width:100%}}
+#monetizationSection .tag{
+ color:#ffdb9a;background:#ffbd5818;border:1px solid #ffbd5840;
+ letter-spacing:.7px;font-weight:900;
+}
+#monetizationSection .compact-toggle{
+ padding:10px 11px;border:1px solid #ffbd5840;border-radius:11px;
+ background:linear-gradient(100deg,#3a2a24,#211923);
+ color:#ffe6bd;font-weight:850;
+}
+#monetizationSection .tree-note,
+#monetizationSection .tip{color:#c7b9a9;line-height:1.65}
+#monetizationSection #monetizationStatus{
+ display:block;margin-top:12px;padding:10px 11px;border:1px solid #ffbd5833;
+ border-radius:10px;background:#ffbd580b;color:#f2d5a3;
+}
 </style>
 <style>
 /* 2048 Android export panel — visually aligned with Racing Studio */
