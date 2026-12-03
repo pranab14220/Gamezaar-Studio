@@ -1147,6 +1147,36 @@ body.light-mode .settings-panel .asset-meter{background:linear-gradient(145deg,#
 #projectSaveBar #saveProject{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:max-content;padding:10px 14px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#281c31;font-size:12px;font-weight:900;line-height:normal;white-space:nowrap}
 #saveStatus{font-size:11px;color:#bce9c8}
 </style>
+<style>
+/* Match Racing Studio's premium gold login and APK/AAB export cards */
+#gamezaarAuth.export-auth,.export-auth#gamezaarAuth,
+#gzBuildBox.export-build-box{
+ margin:14px 0;padding:16px;border:1px solid #ffbd5877;border-radius:16px;
+ background:radial-gradient(ellipse at 50% 0%,#ffb84d18,transparent 70%),linear-gradient(145deg,#302719,#211c25);
+ box-shadow:0 8px 22px #0004,inset 0 1px 0 #ffe0a018;
+}
+#gamezaarAuth .export-option{padding:0;border:0;background:transparent;box-shadow:none}
+#gamezaarAuth .export-option strong{color:#ffe0a0;font-size:14px;letter-spacing:.2px}
+#gamezaarAuth .export-option span{color:#c6b9aa}
+#gamezaarAuth .auth-fields input{
+ min-height:44px;border:1px solid #a77b4a66;border-radius:10px;
+ background:#100f17;color:#fff1d8;
+}
+#gamezaarAuth .auth-fields input:focus{outline:none;border-color:#ffca75;box-shadow:0 0 0 3px #ffbd5820}
+#gzAuthStatus,#gzBuildMessage{color:#d6c5ad}
+#gzBuildBox{border-color:#ffbd5877;background:radial-gradient(ellipse at 50% 0%,#ffb84d18,transparent 70%),linear-gradient(145deg,#302719,#211c25)}
+#gzBuildBox .export-actions{margin-top:2px}
+#gzBuildButton{width:100%;min-height:50px;border:1px solid #ffe0a0;background:linear-gradient(135deg,#ffe0a0,#ffb84d);color:#281c31;font-weight:950;box-shadow:0 4px 12px #0003}
+#gzBuildProgress{margin-top:15px;padding:14px;border:1px solid #ffbd5840;border-radius:12px;background:#100f17}
+#gzBuildProgress[hidden]{display:none}
+#gzBuildProgress .build-progress-head{color:#ffda9a}
+#gzBuildProgress .build-track{height:13px;background:#ffffff12;border:1px solid #ffffff14}
+#gzBuildProgress .build-fill{background:linear-gradient(90deg,#bd7a35,#ffbd58,#ffe3a5);box-shadow:0 0 12px #ffbd5870}
+#gzBuildDownloads{padding-top:10px;border-top:1px solid #ffbd5830}
+#gzBuildDownloads .export-link{background:linear-gradient(135deg,#ffe0a0,#ffb84d);color:#281c31;border:1px solid #ffe0a0}
+#gzBuildDownloads .export-link.secondary{background:linear-gradient(135deg,#ffe0a0,#ffb84d);color:#281c31;border:1px solid #ffe0a0}
+@media(max-width:520px){#gamezaarAuth.export-auth,#gzBuildBox.export-build-box{padding:13px;border-radius:15px}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><div class="brand">GAMEZAAR<small>STUDIO · 2048 EDITOR</small></div><a class="back" href="game-builder.html">← Game templates</a></div></header>
