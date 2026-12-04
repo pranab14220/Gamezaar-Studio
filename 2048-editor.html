@@ -1176,6 +1176,223 @@ body.light-mode .settings-panel .asset-meter{background:linear-gradient(145deg,#
 #gzBuildDownloads .export-link{background:linear-gradient(135deg,#ffe0a0,#ffb84d);color:#281c31;border:1px solid #ffe0a0}
 #gzBuildDownloads .export-link.secondary{background:linear-gradient(135deg,#ffe0a0,#ffb84d);color:#281c31;border:1px solid #ffe0a0}
 @media(max-width:520px){#gamezaarAuth.export-auth,#gzBuildBox.export-build-box{padding:13px;border-radius:15px}}
+
+
+/* Racing Studio visual system — 2048 editor only; preserve all game functionality */
+.settings-panel{
+ display:grid!important;grid-template-columns:minmax(0,1fr);gap:9px;
+ padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+}
+.settings-panel>.panel-head{
+ margin:0!important;padding:14px 15px!important;min-height:52px;
+ border:1px solid #ffffff20!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#302744,#241e36)!important;
+}
+.settings-panel>.asset-meter{
+ margin:0!important;padding:13px 15px!important;
+ border:1px solid #ffffff20!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#302744,#241e36)!important;
+ box-shadow:0 7px 18px #08061124,inset 0 1px 0 #ffffff08;
+}
+.settings-panel>.asset-meter .asset-meter-head strong{color:#ffe0a0}
+.settings-panel>.asset-meter .meter-track{background:#ffffff16}
+.builder-section{
+ display:block!important;margin:0!important;overflow:hidden;
+ border:1px solid #ffffff22!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#302744,#241e36)!important;
+ box-shadow:0 7px 18px #08061124,inset 0 1px 0 #ffffff08!important;
+}
+.builder-section>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:51px;padding:13px 15px!important;color:#ffe0a0!important;
+ font-size:13px!important;font-weight:900!important;line-height:1.35;
+ cursor:pointer;list-style:none;user-select:none;
+}
+.builder-section>summary::-webkit-details-marker{display:none}
+.builder-section>summary::marker{content:""}
+.builder-section>summary:focus-visible{outline:2px solid #ffb84d;outline-offset:-3px;border-radius:12px}
+.builder-section .section-chevron{
+ flex:none;display:flex;align-items:center;justify-content:center;
+ width:auto;height:auto;border:0;border-radius:0;background:transparent;
+ color:#ffd18a!important;font-size:20px;line-height:1;
+ transition:transform .18s ease;
+}
+.builder-section[open]>summary{border-bottom:1px solid #ffffff1c;background:#ffffff05}
+.builder-section[open] .section-chevron{transform:rotate(180deg)}
+.builder-section-body{padding:1px 14px 14px!important;overflow:hidden;opacity:1}
+.builder-section:not([open])>.builder-section-body{display:none}
+.builder-section-body>.field:first-child{margin-top:14px}
+.builder-section .section-title,.builder-section .visual-subhead{
+ color:#ffcf83!important;border-bottom-color:#ffbd5838!important;
+ letter-spacing:.55px;
+}
+.builder-section .field label{color:#d2c5dc}
+.builder-section .field input[type=text],
+.builder-section .field input[type=number],
+.builder-section .field input[type=email],
+.builder-section .field input[type=password],
+.builder-section .field select,
+.builder-section .field textarea,
+.builder-section input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+.builder-section select,
+.builder-section textarea{
+ border:1px solid #ffffff24!important;border-radius:10px!important;
+ background:#171326!important;color:#fff!important;
+}
+.builder-section input:focus,.builder-section select:focus,.builder-section textarea:focus{
+ border-color:#ffbd58!important;outline:none;
+ box-shadow:0 0 0 3px #ffbd5820!important;
+}
+.builder-section input[type=range]{accent-color:#ffb84d}
+.builder-section input[type=checkbox],.builder-section input[type=radio]{accent-color:#ffb84d}
+.builder-section .visual-control-card,
+.builder-section .layout-choices label,
+.builder-section .theme,
+.builder-section .tree-option,
+.builder-section .road-option,
+.builder-section .house-option,
+.builder-section .sign-option,
+.builder-section .coin-option,
+.builder-section .sound-option,
+.builder-section .graphics-size-control{
+ border-color:#ffffff24;
+ background:linear-gradient(145deg,#211b30,#191525);
+ color:#f8f5ff;
+}
+.builder-section .visual-control-card:has(input:checked),
+.builder-section .layout-choices label:has(input:checked),
+.builder-section .theme.active,
+.builder-section .tree-option.active,
+.builder-section .road-option.active,
+.builder-section .house-option.active,
+.builder-section .sign-option.active,
+.builder-section .coin-option.active{
+ border-color:#ffbd58!important;
+ box-shadow:0 0 0 1px #ffbd5833,0 5px 14px #0003;
+}
+.builder-section .upload-box,.builder-section .sound-upload{
+ border-color:#ffbd5888;background:#ffbd580c;color:#ffe0a0;
+}
+#projectSaveBar{
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+ margin:14px 0 8px!important;padding:0!important;
+}
+#saveProject{
+ width:auto!important;min-width:0!important;min-height:42px;
+ padding:10px 16px!important;border:1px solid #ffe0a0!important;
+ border-radius:10px!important;
+ background:linear-gradient(135deg,#ffe4ad 0%,#ffc15d 52%,#d98a32 100%)!important;
+ color:#241923!important;font-size:12px!important;font-weight:950!important;
+ box-shadow:0 5px 15px #0005,inset 0 1px 0 #ffffff80!important;
+}
+#saveStatus{font-size:11px;color:#bce9c8}
+.smallnote{color:#b9b1ca;line-height:1.55}
+#gamezaarAuth,.export-build-box{
+ margin:14px 0;padding:15px;border:1px solid #ffbd5866;border-radius:15px;
+ background:linear-gradient(145deg,#30271f,#211a25);
+ box-shadow:0 7px 18px #08061124,inset 0 1px 0 #ffffff0c;
+}
+#gamezaarAuth .export-option{padding:0;border:0;background:transparent;box-shadow:none}
+#gamezaarAuth .export-option strong{display:block;color:#ffe0a0;font-size:15px;letter-spacing:.2px}
+#gamezaarAuth .export-option span{display:block;margin-top:5px;color:#c6b9aa;font-size:12px;line-height:1.5}
+.auth-fields{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+#gamezaarAuth .auth-fields input{
+ width:100%;min-height:44px;padding:11px 12px;
+ border:1px solid #a77b4a66;border-radius:10px;
+ background:#100f17;color:#fff1d8;font:inherit;font-size:13px;
+}
+#gamezaarAuth .auth-fields input:focus{
+ outline:none;border-color:#ffca75;box-shadow:0 0 0 3px #ffbd5820;
+}
+#gamezaarAuth .export-actions,#gzBuildBox .export-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#gamezaarAuth .export-link,#gzBuildBox .export-link,#exportSystem .export-link{
+ display:inline-flex;align-items:center;justify-content:center;min-height:43px;
+ padding:10px 14px;border:1px solid #ffe0a0;border-radius:11px;
+ background:linear-gradient(135deg,#ffe4ad 0%,#ffc15d 52%,#d98a32 100%);
+ color:#241923;font-size:12px;font-weight:950;letter-spacing:.15px;
+ text-decoration:none;box-shadow:0 5px 15px #0005,inset 0 1px 0 #ffffff80;
+}
+#gamezaarAuth .export-link.secondary,#gzBuildBox .export-link.secondary,#exportSystem .export-link.secondary{
+ border:1px solid #ffbd5850;background:linear-gradient(145deg,#302638,#1b1722);
+ color:#f4dfbd;box-shadow:inset 0 1px 0 #ffffff0c;
+}
+#gzAuthStatus,#gzBuildMessage{margin-top:9px;color:#d6c5ad;font-size:11px;line-height:1.5}
+#gzBuildBox .export-actions{margin-top:2px}
+#gzBuildButton{width:100%;min-height:48px;font-size:13px}
+#gzBuildProgress{
+ margin-top:15px;padding:14px;border:1px solid #ffbd5840;
+ border-radius:12px;background:#100f17;
+}
+#gzBuildProgress[hidden]{display:none}
+#gzBuildProgress .build-progress-head{color:#ffda9a}
+#gzBuildProgress .build-track{height:13px;background:#ffffff12;border:1px solid #ffffff14}
+#gzBuildProgress .build-fill{background:linear-gradient(90deg,#bd7a35,#ffbd58,#ffe3a5);box-shadow:0 0 12px #ffbd5870}
+#gzBuildDownloads{padding-top:10px;border-top:1px solid #ffbd5830}
+#exportSystem{
+ margin:14px 0 35px;padding:17px;border:1px solid #ffbd5866;border-radius:17px;
+ background:linear-gradient(145deg,#302744,#241e36);
+ box-shadow:0 8px 22px #08061135,inset 0 1px 0 #ffffff0c;
+}
+#exportSystem .export-head{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:3px 2px 15px;border-bottom:1px solid #ffbd5838;
+}
+#exportSystem .export-head .eyebrow{color:#ffca75;letter-spacing:2.2px}
+#exportSystem .export-head h2{
+ margin:4px 0;color:#ffcf83;font-size:22px;letter-spacing:.25px;
+ text-shadow:0 0 18px #ffbd5828;
+}
+#exportSystem .export-head p{color:#c5b8aa;font-size:12px;line-height:1.5}
+#exportSystem .export-ready{
+ flex:none;padding:7px 10px;border:1px solid #ffbd5866;border-radius:9px;
+ background:linear-gradient(135deg,#ffda9124,#ff9f3020);
+ color:#ffdc9c;font-size:10px;font-weight:900;letter-spacing:.8px;
+}
+#exportSystem .export-options{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0}
+#exportSystem .export-option{
+ padding:13px;border:1px solid #ffbd5840;border-radius:13px;
+ background:linear-gradient(145deg,#292131,#17141d);
+ box-shadow:inset 0 1px 0 #ffffff0d,0 6px 16px #0004;
+}
+#exportSystem .export-option strong{display:block;color:#ffe4b6;font-size:13px}
+#exportSystem .export-option span{display:block;margin-top:5px;color:#c4b8aa;font-size:12px;line-height:1.5}
+#exportSystem .export-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#exportSystem .release-downloads{
+ display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:12px;
+ padding:12px;border:1px solid #ffbd5855;border-radius:12px;
+ background:linear-gradient(135deg,#2d2a20,#1a171b);
+}
+#exportSystem .release-downloads strong{color:#ffdc9b}
+#exportSystem .release-downloads a{
+ padding:8px 11px;border-radius:9px;background:linear-gradient(135deg,#ffe0a0,#ffb84d);
+ color:#281c31;font-size:11px;font-weight:900;text-decoration:none;
+}
+#exportSystem .release-status{color:#d0c0ac;font-size:11px;line-height:1.5;margin-top:9px}
+#exportSystem .export-note{
+ margin-top:12px;padding:11px 12px;border:1px solid #ffbd5845;border-radius:11px;
+ background:linear-gradient(120deg,#ffbd5810,#ffffff04);
+ color:#d8c7ad;font-size:11px;line-height:1.55;
+}
+@media(max-width:760px){
+ .settings-panel{gap:9px!important}
+ .settings-panel>.panel-head{padding:13px 14px!important}
+ .builder-section>summary{min-height:49px;padding:12px 14px!important}
+ .builder-section-body{padding:1px 12px 13px!important}
+ #exportSystem{padding:15px 13px;border-radius:16px}
+ #exportSystem .export-head h2{font-size:20px}
+ #exportSystem .export-actions{display:grid;grid-template-columns:1fr}
+ #exportSystem .export-link{width:100%;text-align:center}
+ #gamezaarAuth,.export-build-box{padding:13px}
+ #gzBuildBox .export-actions{display:block}
+ #gzBuildButton{width:100%}
+}
+@media(max-width:380px){
+ #exportSystem .export-ready{font-size:9px;padding:6px 7px}
+ #gamezaarAuth .export-actions{display:grid;grid-template-columns:1fr 1fr}
+ #gamezaarAuth .export-link{width:100%;padding:9px 7px;font-size:11px}
+}
+
 </style>
 </head>
 <body>
