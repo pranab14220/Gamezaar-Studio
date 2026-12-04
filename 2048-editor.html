@@ -1525,6 +1525,27 @@ body.light-mode .settings-panel .asset-meter{background:linear-gradient(145deg,#
 
 
 
+
+
+/* Upload remove control: keep the delete cross visible and tappable on uploaded previews */
+.settings-panel .upload-square{position:relative;isolation:isolate}
+.settings-panel .upload-square.has-image .upload-remove{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ align-items:center!important;justify-content:center!important;
+ position:absolute!important;top:7px!important;right:7px!important;z-index:30!important;
+ width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+ padding:0!important;margin:0!important;border:1px solid #fff!important;
+ border-radius:50%!important;background:#b83245!important;color:#fff!important;
+ font-size:22px!important;font-weight:900!important;line-height:1!important;
+ box-shadow:0 2px 10px #000b!important;cursor:pointer!important;pointer-events:auto!important;
+}
+.settings-panel .upload-square.has-image .upload-preview{position:relative;z-index:1}
+.settings-panel .upload-square.has-image .asset-file{z-index:2}
+.settings-panel .upload-square.has-image .upload-remove[hidden]{display:flex!important}
+.settings-panel .upload-square:not(.has-image) .upload-remove{display:none!important}
+.settings-panel .range-value{display:inline-block;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.settings-panel input[type=range]{touch-action:pan-y;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -1872,6 +1893,33 @@ function applyVisualCustomization(){
  $('showGameLogo').addEventListener('change',applyVisualCustomization);
 $('popupBorderEnabled').addEventListener('change',applyVisualCustomization);$('popupAnimationEnabled').addEventListener('change',applyVisualCustomization);
 document.querySelectorAll('[id^="tileColor"],[id^="tileTextColor"]').forEach(el=>el.addEventListener('input',()=>{const match=el.id.match(/^(?:tileColor|tileTextColor)(\d+)$/);if(match)tileColorOverrides[match[1]]=true;render();}));
+
+
+function syncRangeReadouts2048(){
+ const val=id=>Number($(id).value);
+ $('buttonScaleLabel').textContent=val('buttonScale')+'%';
+ $('buttonGapLabel').textContent=val('buttonGap')+' px';
+ $('buttonIconSizeLabel').textContent=val('buttonIconSize')+' px';
+ $('buttonIconGapLabel').textContent=val('buttonIconGap')+' px';
+ $('logoSizeLabel').textContent=val('logoSize')+' px';
+ $('popupGameTitleSizeLabel').textContent=val('popupGameTitleSize')+' px';
+ $('popupGameDescSizeLabel').textContent=val('popupGameDescSize')+' px';
+ const iconSize=val('buttonIconSize'),iconGap=val('buttonIconGap');
+ ['newButtonIconLivePreview','undoButtonIconLivePreview'].forEach(id=>{
+  const card=$(id);if(!card)return;
+  const img=card.querySelector('img');
+  if(img){img.style.width=iconSize+'px';img.style.height=iconSize+'px';}
+  card.style.gap=iconGap+'px';
+ });
+ $('logoUploadPreviewImage').style.width=val('logoSize')+'px';
+ $('logoUploadPreviewImage').style.height=Math.round(val('logoSize')*.5)+'px';
+ $('logoDefaultPreview').style.transform='scale('+val('logoSize')/100+')';
+}
+['buttonScale','buttonGap','buttonIconSize','buttonIconGap','logoSize','popupGameTitleSize','popupGameDescSize'].forEach(id=>{
+ $(id).addEventListener('input',syncRangeReadouts2048);
+ $(id).addEventListener('change',syncRangeReadouts2048);
+});
+syncRangeReadouts2048();
 
 function applySettings(){const title=$('gameTitle').value.trim()||'2048';$('previewTitle').textContent=title;$('previewDescription').textContent=$('gameDescription').value.trim();size=Number($('gridSize').value);$('gridLabel').textContent=size+' × '+size;document.documentElement.style.setProperty('--board',themes[theme].board);document.documentElement.style.setProperty('--empty',themes[theme].empty);applyVisualCustomization();render();}
 function settings(){return {type:'2048 Puzzle',title:$('gameTitle').value.trim()||'2048',description:$('gameDescription').value.trim(),appearanceMode:document.querySelector('input[name="appearanceMode"]:checked')?.value||'dark',allowPlayerThemeToggle:$('allowPlayerThemeToggle').checked,splashScreen:'gamezaar-default',splashCustomization:'premium-locked',gridSize:size,targetTile:Number($('targetTile').value),theme,tileGap:9,showBest:$('showBest').checked,soundEnabled:$('soundEnabled').checked,musicEnabled:$('musicEnabled').checked,revival:{enabled:false,method:'coin',coinCost:100,increasingCost:false,costIncrease:50,max:'5',customMax:5,insufficient:'ad',alternativeCost:150,countdown:0,allowSkip:true},monetization:{provider:'admob_mediation',networks:{applovin:$('mediationAppLovin').checked,unity:$('mediationUnity').checked,meta:$('mediationMeta').checked,pangle:$('mediationPangle').checked,inmobi:$('mediationInMobi').checked,mintegral:$('mediationMintegral').checked},bannerOn:$('monetizationBanner').checked,bannerId:$('monetizationBannerId').value.trim(),bannerPosition:$('monetizationBannerPosition').value,interstitialOn:$('monetizationInterstitial').checked,interstitialId:$('monetizationInterstitialId').value.trim(),rewardedOn:$('monetizationRewarded').checked,rewardedId:$('monetizationRewardedId').value.trim(),testMode:$('monetizationTestMode').checked,appId:$('monetizationAppId').value.trim()},visualCustomization:{gameBgColor:$('gameBgColor').value,boardBgColor:$('boardBgColor').value,tileColorOverrides:{...tileColorOverrides},tileColors:Object.fromEntries(TILE_VALUES_2048.map(n=>[n,$('tileColor'+n).value])),tileTextColors:Object.fromEntries(TILE_VALUES_2048.map(n=>[n,$('tileTextColor'+n).value])),popupBgColor:$('popupBgColor').value,popupBorderEnabled:$('popupBorderEnabled').checked,popupBorderColor:$('popupBorderColor').value,popupAnimationEnabled:$('popupAnimationEnabled').checked,popupAnimationPreset:$('popupAnimationPreset').value,popupGameTitleColor:$('popupGameTitleColor').value,popupGameTitleSize:Number($('popupGameTitleSize').value),popupGameTitleWeight:$('popupGameTitleWeight').value,popupGameTitleStyle:$('popupGameTitleStyle').value,popupGameDescColor:$('popupGameDescColor').value,popupGameDescSize:Number($('popupGameDescSize').value),popupGameDescWeight:$('popupGameDescWeight').value,popupGameDescStyle:$('popupGameDescStyle').value,scoreTextColor:$('scoreTextColor').value,bestScoreTextColor:$('bestScoreTextColor').value,statusTextColor:$('statusTextColor').value,popupTitleTextColor:$('popupTitleTextColor').value,popupBodyTextColor:$('popupBodyTextColor').value,popupScoreTextColor:$('popupScoreTextColor').value,popupButtonTextColor:$('popupButtonTextColor').value,controlTextColor:$('controlTextColor').value,buttonScale:Number($('buttonScale').value),buttonGap:Number($('buttonGap').value),buttonIconSize:Number($('buttonIconSize').value),buttonIconGap:Number($('buttonIconGap').value),buttonPreset:$('buttonPreset').value,logoSize:Number($('logoSize').value),showGameLogo:$('showGameLogo').checked,scoreBgColor:$('scoreBgColor').value,highScoreBgColor:$('highScoreBgColor').value,scoreDisplayTextColor:$('scoreDisplayTextColor').value},assets:Object.keys(assetData).reduce((o,k)=>(o[k]=assetData[k],o),{}),version:4};}
