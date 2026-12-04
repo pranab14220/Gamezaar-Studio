@@ -168,6 +168,12 @@ jobs:
             set('gameTitle',p.name||s.title||'2048');set('gameDescription',s.description||'');
             set('gridSize',s.gridSize||4);set('targetTile',s.targetTile||2048);
             set('theme',s.theme||'classic');
+            const g=s.gameplay||{};
+            set('tileAnimationPreset',g.tileAnimationPreset||'slide');set('tileAnimationSpeed',g.tileAnimationSpeed||'normal');
+            check('hintEnabled',g.hintEnabled!==false);
+            const gm=g.gameModes||{};
+            check('modeClassic',gm.classic!==false);check('modeEndless',gm.endless!==false);check('modeTimeChallenge',gm.timeChallenge!==false);check('modeLimitedMoves',gm.limitedMoves!==false);
+            set('modeTimeLimit',g.timeLimitSeconds||120);set('modeMoveLimit',g.moveLimit||100);
             if(typeof theme!=='undefined')theme=s.theme||'classic';
             const mode=s.appearanceMode==='light'?'light':'dark';
             const modeRadio=document.querySelector('input[name="appearanceMode"][value="'+mode+'"]');
@@ -186,6 +192,7 @@ jobs:
             check('mediationAppLovin',networks.applovin);check('mediationUnity',networks.unity);check('mediationMeta',networks.meta);check('mediationPangle',networks.pangle);check('mediationInMobi',networks.inmobi);check('mediationMintegral',networks.mintegral);
             check('monetizationBanner',m.bannerOn);check('monetizationInterstitial',m.interstitialOn);check('monetizationRewarded',m.rewardedOn);check('monetizationTestMode',m.testMode!==false);
             set('monetizationAppId',m.appId||'');set('monetizationBannerId',m.bannerId||'');set('monetizationBannerPosition',m.bannerPosition||'bottom');set('monetizationInterstitialId',m.interstitialId||'');set('monetizationRewardedId',m.rewardedId||'');
+            if(typeof syncGameplayOptions2048==='function')syncGameplayOptions2048();
             if(typeof syncStudioOptions==='function')syncStudioOptions();
             if(typeof applySettings==='function')applySettings();
             if(typeof startGame==='function')startGame();
